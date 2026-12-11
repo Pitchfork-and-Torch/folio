@@ -7,6 +7,7 @@ export function A11yOverlay() {
         Skip to desks
       </a>
       <main id="main" tabIndex={-1}>
+        <h1>Folio</h1>
         <nav aria-label="Research desks">
           <ul>
             {DESKS.map((d) => (

@@ -6,12 +6,28 @@ Live: https://folio.jonbailey.xyz/
 
 This site is a full-canvas 3D hall. Scroll walks the aisle. The notes themselves stay on GitHub.
 
+## Install
+
+Node.js 20 or newer.
+
+```bash
+npm install
+npm test
+npm run build
+```
+
+## Usage
+
+`npm run dev` opens a local preview. Scroll to walk the hall. Each desk links to the public notes.
+
+`npm run build` writes the site into `dist/`. If the 3D hall does not start, the same text stays on the page. A plain copy is also at `/a11y`.
+
 ## Desks
 
 - [liber-research](https://github.com/Pitchfork-and-Torch/liber-research) - Liber Primus hypothesis lab. Not a solve.
 - [voynich-research](https://github.com/Pitchfork-and-Torch/voynich-research) - Beinecke MS 408 notes. Not a translation.
 - [INSTAR](https://instar.jonbailey.xyz/) - Desk 03, the school. Seven molts. Not a recruiter.
-- Gauntlet - Desk 04. Eight named cipher families burned 2026-08-14: outguess, book-index, running-key, periodic, columnar, word-unit, acrostic, homophonic. All FAIL. Not a new method. No ninth family.
+- [Gauntlet](https://github.com/Pitchfork-and-Torch/liber-research) - Desk 04. Eight named cipher families burned 2026-08-14: outguess, book-index, running-key, periodic, columnar, word-unit, acrostic, homophonic. All FAIL. Not a new method. No ninth family.
 
 ## Honesty
 

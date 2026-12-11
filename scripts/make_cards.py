@@ -26,13 +26,14 @@ def font(path_list, size):
                 pass
     return ImageFont.load_default()
 
+FONT = ROOT / "public" / "fonts" / "fontshare"
 clash = [
-    Path.home() / "design-assets/fontshare/clash-display/otf/ClashDisplay-Bold.otf",
-    Path.home() / "design-assets/fontshare/clash-display/otf/ClashDisplay-Semibold.otf",
+    FONT / "clash-display/otf/ClashDisplay-Bold.otf",
+    FONT / "clash-display/otf/ClashDisplay-Semibold.otf",
 ]
 satoshi = [
-    Path.home() / "design-assets/fontshare/satoshi/otf/Satoshi-Medium.otf",
-    Path.home() / "design-assets/fontshare/satoshi/otf/Satoshi-Regular.otf",
+    FONT / "satoshi/otf/Satoshi-Medium.otf",
+    FONT / "satoshi/otf/Satoshi-Regular.otf",
 ]
 
 og = cover(HALL, (1200, 630))

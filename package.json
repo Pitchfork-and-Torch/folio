@@ -1,11 +1,14 @@
 {
   "name": "folio",
   "private": true,
-  "version": "1.5.0",
+  "version": "1.5.1",
+  "homepage": "https://folio.jonbailey.xyz/",
   "type": "module",
   "description": "Folio: night scriptorium for ongoing Pitchfork-and-Torch research desks",
   "scripts": {
+    "dev": "vite",
     "build": "vite build",
+    "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/cook_check.mjs"
   },
