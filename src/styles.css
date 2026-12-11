@@ -63,6 +63,7 @@ html.has-js .plain-fallback {
 }
 
 #root { min-height: 100svh; }
+html.no-webgl #root { min-height: 0; }
 
 #scroll-container {
   position: fixed;
@@ -160,7 +161,7 @@ html[data-reduced="true"] .grain { opacity: 0.08; }
   margin: 0 auto;
   padding: 0.35rem 0.45rem;
   border: 1px solid color-mix(in srgb, var(--candle) 28%, transparent);
-  background: color-mix(in srgb, var(--night) 72%, transparent);
+  background: color-mix(in srgb, var(--night) 88%, transparent);
   backdrop-filter: blur(10px);
 }
 .wordmark {
@@ -180,6 +181,10 @@ html[data-reduced="true"] .grain { opacity: 0.08; }
   margin-left: auto;
 }
 .island-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+  padding: 0.15rem 0.05rem;
   font-size: 0.68rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -239,7 +244,7 @@ html[data-reduced="true"] .grain { opacity: 0.08; }
   bottom: 3.6rem;
   width: min(22rem, calc(100vw - 2.2rem));
   padding: 0.85rem 0.95rem 0.95rem;
-  background: color-mix(in srgb, var(--night) 46%, transparent);
+  background: color-mix(in srgb, var(--night) 82%, transparent);
   border: 1px solid color-mix(in srgb, var(--bone) 10%, transparent);
   backdrop-filter: blur(14px);
   animation: rise 0.6s ease both;
@@ -259,7 +264,7 @@ html[data-reduced="true"] .caption { animation: none; }
   color: var(--candle);
   margin: 0 0 0.45rem;
 }
-.kicker span { color: var(--oxblood); }
+.kicker span { color: #e7a090; }
 .caption[data-desk="threshold"] { border-color: color-mix(in srgb, var(--candle) 28%, transparent); }
 .caption[data-desk="liber"] { border-color: color-mix(in srgb, var(--oxblood) 45%, transparent); }
 .caption[data-desk="liber"] .kicker { color: #e07050; }
@@ -269,8 +274,8 @@ html[data-reduced="true"] .caption { animation: none; }
 .caption[data-desk="instar"] { border-color: color-mix(in srgb, var(--candle) 40%, transparent); }
 .caption[data-desk="instar"] .kicker { color: #e8c48a; }
 .caption[data-desk="gauntlet"] { border-color: color-mix(in srgb, var(--oxblood) 55%, transparent); }
-.caption[data-desk="gauntlet"] .kicker { color: #c45a48; }
-.caption[data-desk="gauntlet"] .kicker span { color: #c45a48; }
+.caption[data-desk="gauntlet"] .kicker { color: #e09888; }
+.caption[data-desk="gauntlet"] .kicker span { color: #e09888; }
 .caption[data-desk="catalog"] { border-color: color-mix(in srgb, var(--bone) 22%, transparent); }
 .caption h2 {
   font-family: var(--font-display);
@@ -286,7 +291,7 @@ html[data-reduced="true"] .caption { animation: none; }
   font-size: 0.7rem;
   letter-spacing: 0.03em;
   line-height: 1.45;
-  color: #c45a48;
+  color: #e09888;
 }
 .desk-link {
   display: inline-block;
@@ -311,7 +316,7 @@ html[data-reduced="true"] .caption { animation: none; }
   display: grid;
   padding: 0.65rem 0.75rem;
   border: 1px solid color-mix(in srgb, var(--bone) 12%, transparent);
-  background: color-mix(in srgb, var(--night) 62%, transparent);
+  background: color-mix(in srgb, var(--night) 82%, transparent);
   text-decoration: none;
 }
 .related strong { font-family: var(--font-display); font-weight: 600; }
@@ -329,6 +334,7 @@ html[data-reduced="true"] .caption { animation: none; }
   font-size: 0.68rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+  text-shadow: 0 1px 2px #07080c, 0 0 8px #07080c;
 }
 .ticks {
   display: flex;
@@ -343,14 +349,31 @@ html[data-reduced="true"] .caption { animation: none; }
   background: color-mix(in srgb, var(--bone) 22%, transparent);
 }
 .ticks li[data-on="true"] { background: var(--candle); }
-.plain-link { margin-left: auto; text-decoration: none; color: var(--mute); }
+.plain-link {
+  margin-left: auto;
+  text-decoration: none;
+  color: var(--bone);
+  border-bottom: 1px solid var(--candle);
+  padding-bottom: 0.12rem;
+  min-height: 1.5rem;
+}
 .plain-link:hover, .desk-link:hover, .island-nav a:hover { color: var(--bone); }
 
 @media (max-width: 720px) {
   .related { display: none; }
-  .caption { bottom: 3.2rem; }
-  .island-nav { display: none; }
-  .brand-island { right: auto; }
+  .caption { left: 0.75rem; bottom: 3.2rem; width: min(22rem, calc(100vw - 1.5rem)); }
+  .brand-island {
+    left: 0.75rem;
+    right: 0.75rem;
+    flex-wrap: wrap;
+    row-gap: 0.15rem;
+  }
+  .island-nav {
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+  .wordmark { border-right: 0; padding-right: 0; }
+  .hud-foot { left: 0.75rem; right: 0.75rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

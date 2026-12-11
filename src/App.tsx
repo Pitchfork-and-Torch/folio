@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect, useMemo } from "react";
 import { PAGE_HEIGHT } from "./data/desks";
 import { A11yOverlay } from "./overlay/A11yOverlay";
 import { Hud } from "./overlay/Hud";
@@ -7,13 +7,31 @@ import { GrainOverlay, World } from "./scene/World";
 import { useScroller } from "./scroll/useScroller";
 import { useFolio } from "./store/folio";
 
+function hasWebGL(): boolean {
+  try {
+    const canvas = document.createElement("canvas");
+    const gl = canvas.getContext("webgl2") || canvas.getContext("webgl");
+    if (!gl) return false;
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function App() {
+  const webgl = useMemo(() => hasWebGL(), []);
   useScroller();
   const reduced = useFolio((s) => s.reduced);
   const setReduced = useFolio((s) => s.setReduced);
   const setBooted = useFolio((s) => s.setBooted);
 
+  useLayoutEffect(() => {
+    if (!webgl) document.documentElement.classList.add("no-webgl");
+  }, [webgl]);
+
   useEffect(() => {
+    if (!webgl) return;
     document.documentElement.classList.add("has-js");
     const fallback = document.querySelector(".plain-fallback");
     if (fallback) {
@@ -33,7 +51,9 @@ export function App() {
       mq.removeEventListener("change", apply);
       unbind();
     };
-  }, [setReduced, setBooted]);
+  }, [setReduced, setBooted, webgl]);
+
+  if (!webgl) return null;
 
   return (
     <>

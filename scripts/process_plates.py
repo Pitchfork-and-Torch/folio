@@ -1,10 +1,12 @@
 # -*- coding: utf-8 -*-
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
+from PIL import Image, ImageOps
 
-HOME = Path.home()
-SRC = HOME / ".grok" / "sessions" / "C%3A%5CUsers%5CKnock" / "01a0173c-d397-7fe2-87f1-32b2f76b31ea" / "images"
 ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / "assets" / "incoming"
+if not SRC.is_dir():
+    print("No assets/incoming folder. Shipped plates are left as they are.")
+    raise SystemExit(0)
 MASTERS = ROOT / "assets" / "masters" / "plates"
 PUB = ROOT / "public" / "plates"
 MATS = ROOT / "public" / "mats"
@@ -63,34 +65,4 @@ oak = Image.open(SRC / "12.jpg")
 save_master(oak, "oak.jpg")
 pub_jpg(oak, MATS / "oak.jpg", (1024, 1024))
 
-# OG / poster / hive from two real plates, type in Clash.
-left = Image.open(PUB / "liber-slate-tall.jpg").convert("RGB")
-right = Image.open(PUB / "voynich-herbal-open.jpg").convert("RGB")
-W, H = 1200, 630
-og = Image.new("RGB", (W, H), (8, 8, 10))
-L = ImageOps.fit(left, (640, H), centering=(0.5, 0.4))
-R = ImageOps.fit(right, (700, H), centering=(0.45, 0.45))
-og.paste(L, (0, 0))
-og.paste(R, (540, 0))
-shade = Image.new("L", (W, H), 0)
-sd = ImageDraw.Draw(shade)
-sd.rectangle((0, 0, 520, H), fill=200)
-shade = shade.filter(ImageFilter.GaussianBlur(42))
-dark = Image.new("RGB", (W, H), (6, 6, 8))
-og = Image.composite(Image.blend(og, dark, 0.42), og, shade)
-draw = ImageDraw.Draw(og)
-clash = HOME / "design-assets/fontshare/clash-display/otf/ClashDisplay-Bold.otf"
-sat = HOME / "design-assets/fontshare/satoshi/otf/Satoshi-Medium.otf"
-ft = ImageFont.truetype(str(clash), 88) if clash.exists() else ImageFont.load_default()
-fs = ImageFont.truetype(str(sat), 26) if sat.exists() else ImageFont.load_default()
-draw.text((64, 196), "FOLIO", font=ft, fill=(232, 220, 200))
-draw.text((68, 304), "Two desks. Two materials.", font=fs, fill=(201, 162, 39))
-draw.text((68, 348), "Slate  ·  vellum  ·  hypothesis only", font=fs, fill=(183, 162, 122))
-og.save(ROOT / "public" / "og.jpg", "JPEG", quality=90, optimize=True)
-og.save(ROOT / "public" / "share-card.jpg", "JPEG", quality=90, optimize=True)
-og.save(ROOT / "public" / "og.png", "PNG")
-poster = ImageOps.fit(og, (1920, 1080))
-poster.save(ROOT / "public" / "poster.jpg", "JPEG", quality=88, optimize=True)
-hive = ImageOps.fit(og, (1280, 720))
-hive.save(ROOT / "assets" / "masters" / "hive-1280x720.jpg", "JPEG", quality=88, optimize=True)
 print("plates", len(list(PUB.glob("*.jpg"))), "ok")

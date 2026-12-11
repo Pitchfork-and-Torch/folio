@@ -39,6 +39,7 @@ export function World() {
   return (
     <Canvas
       className="folio-canvas"
+      aria-hidden
       dpr={[1, 1.4]}
       shadows={false}
       camera={{ fov: 34, near: 0.14, far: 56, position: [0, 1.5, 16.9] }}
