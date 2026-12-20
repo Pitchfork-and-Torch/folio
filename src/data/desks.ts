@@ -145,7 +145,13 @@ export function deskAt(progress: number): Desk {
   return DESKS[DESKS.length - 1];
 }
 
-export const RELATED = [
+export interface Exit {
+  title: string;
+  note: string;
+  href: string;
+}
+
+export const RELATED: Exit[] = [
   {
     title: "liber-research",
     note: "LP2 0-55 still sealed.",
@@ -167,3 +173,22 @@ export const RELATED = [
     href: "https://github.com/Pitchfork-and-Torch/liber-research",
   },
 ];
+
+/** Side exits shown beside a desk caption. */
+export const DESK_EXITS: Partial<Record<DeskId, Exit[]>> = {
+  instar: [
+    {
+      title: "Workbench",
+      note: "Always open. No answers here.",
+      href: "https://instar.jonbailey.xyz/workbench/",
+    },
+  ],
+  gauntlet: [
+    {
+      title: "Eight families",
+      note: "All FAIL. Do not recook.",
+      href: "https://github.com/Pitchfork-and-Torch/liber-research",
+    },
+  ],
+  catalog: RELATED,
+};

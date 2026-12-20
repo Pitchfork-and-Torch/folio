@@ -1,6 +1,10 @@
-import { DESKS, GAUNTLET_FAMILIES, RELATED, gauntletFamilyLine } from "../data/desks";
-import { scrollToHash } from "../scroll/useScroller";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { DESKS, DESK_EXITS, GAUNTLET_FAMILIES, gauntletFamilyLine, type DeskId } from "../data/desks";
+import { goToDesk } from "../scroll/useScroller";
 import { useFolio } from "../store/folio";
+import { A11yOverlay, SkipLink } from "./A11yOverlay";
+
+const ANNOUNCE_DELAY_MS = 450;
 
 function XFollow() {
   return (
@@ -9,7 +13,7 @@ function XFollow() {
       href="https://x.com/suddenlyjon"
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Follow @suddenlyjon on X"
+      aria-label="Follow @suddenlyjon on X (opens in a new tab)"
       title="Follow @suddenlyjon on X"
     >
       <span className="x-follow-mark" aria-hidden="true">
@@ -25,39 +29,66 @@ function XFollow() {
   );
 }
 
+function ExitMark() {
+  return (
+    <svg className="exit-mark" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+      <path d="M3 9 9 3M4.25 3H9v4.75" fill="none" stroke="currentColor" strokeWidth="1.3" />
+    </svg>
+  );
+}
+
+function NewTabNote() {
+  return <span className="sr-only"> (opens in a new tab)</span>;
+}
+
+/** Walk to a desk on a plain click. Modified clicks keep their browser meaning. */
+function walkTo(id: DeskId) {
+  return (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    goToDesk(id);
+  };
+}
+
 export function Hud() {
   const deskId = useFolio((s) => s.desk);
-  const booted = useFolio((s) => s.booted);
-  const reduced = useFolio((s) => s.reduced);
+  const still = useFolio((s) => s.reduced || s.hallDown);
   const desk = DESKS.find((d) => d.id === deskId) ?? DESKS[0];
+  const exits = DESK_EXITS[desk.id] ?? [];
+  const navRef = useRef<HTMLElement>(null);
+
+  // Screen readers hear a desk once the walk settles, not every desk passed on the way.
+  const [spokenId, setSpokenId] = useState(desk.id);
+  const spoken = DESKS.find((d) => d.id === spokenId) ?? desk;
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSpokenId(desk.id), ANNOUNCE_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [desk.id]);
+
+  useEffect(() => {
+    const nav = navRef.current;
+    const link = nav?.querySelector<HTMLElement>('[data-active="true"]');
+    if (!nav || !link || nav.scrollWidth <= nav.clientWidth) return;
+    const left = link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2;
+    nav.scrollTo({ left, behavior: still ? "auto" : "smooth" });
+  }, [deskId, still]);
 
   return (
-    <div className="hud">
+    <div className="hud" data-desk={desk.id}>
+      <SkipLink />
       <header className="brand-island">
         <XFollow />
-        <a
-          className="wordmark"
-          href="#enter"
-          onClick={(e) => {
-            e.preventDefault();
-            history.replaceState(null, "", "#enter");
-            scrollToHash("#enter");
-          }}
-        >
+        <a className="wordmark" href="#enter" onClick={walkTo("threshold")}>
           Folio
         </a>
-        <nav className="island-nav" aria-label="Hall">
+        <nav className="island-nav" aria-label="Hall" ref={navRef}>
           {DESKS.map((d) => (
             <a
               key={d.id}
               href={d.hash}
               data-active={d.id === deskId ? "true" : "false"}
               aria-current={d.id === deskId ? "page" : undefined}
-              onClick={(e) => {
-                e.preventDefault();
-                history.replaceState(null, "", d.hash);
-                scrollToHash(d.hash);
-              }}
+              onClick={walkTo(d.id)}
             >
               {d.id === "threshold" ? "Enter" : d.title}
             </a>
@@ -65,69 +96,65 @@ export function Hud() {
         </nav>
       </header>
 
-      <div className={`boot ${booted ? "is-gone" : ""}`} aria-hidden={booted}>
-        <p>Lighting the hall</p>
-      </div>
+      <A11yOverlay>
+        <section className="dock" aria-label="Current desk">
+          <article className="caption">
+            <div className="caption-body" key={desk.id}>
+              <p className="kicker">
+                {desk.kicker}
+                <span className="stamp">{desk.status}</span>
+              </p>
+              <h2>{desk.title}</h2>
+              <p className="lede">{desk.lede}</p>
+              {desk.id === "gauntlet" ? (
+                <p className="families">
+                  {GAUNTLET_FAMILIES.length} burned. {gauntletFamilyLine(" · ")}. All FAIL.
+                </p>
+              ) : null}
+            </div>
+            {desk.href ? (
+              <a className="desk-link" href={desk.href} target="_blank" rel="noopener noreferrer">
+                {desk.hrefLabel}
+                <ExitMark />
+                <NewTabNote />
+              </a>
+            ) : null}
+          </article>
 
-      <article className="caption" data-desk={desk.id} key={desk.id}>
-        <p className="kicker">
-          {desk.kicker}
-          <span>{desk.status}</span>
-        </p>
-        <h2>{desk.title}</h2>
-        <p className="lede">{desk.lede}</p>
-        {desk.id === "gauntlet" ? (
-          <p className="families">
-            {GAUNTLET_FAMILIES.length} burned. {gauntletFamilyLine(" · ")}. All FAIL.
-          </p>
-        ) : null}
-        {desk.href ? (
-          <a className="desk-link" href={desk.href} target="_blank" rel="noopener noreferrer">
-            {desk.hrefLabel}
-          </a>
-        ) : null}
-      </article>
-
-      {deskId === "instar" ? (
-        <aside className="related">
-          <a href="https://instar.jonbailey.xyz/workbench/" target="_blank" rel="noopener noreferrer">
-            <strong>Workbench</strong>
-            <span>Always open. No answers here.</span>
-          </a>
-        </aside>
-      ) : null}
-
-      {deskId === "gauntlet" ? (
-        <aside className="related">
-          <a href="https://github.com/Pitchfork-and-Torch/liber-research" target="_blank" rel="noopener noreferrer">
-            <strong>Eight families</strong>
-            <span>All FAIL. Do not recook.</span>
-          </a>
-        </aside>
-      ) : null}
-
-      {deskId === "catalog" ? (
-        <aside className="related">
-          {RELATED.map((r) => (
-            <a key={r.title} href={r.href} target="_blank" rel="noopener noreferrer">
-              <strong>{r.title}</strong>
-              <span>{r.note}</span>
-            </a>
-          ))}
-        </aside>
-      ) : null}
+          {exits.length ? (
+            <aside className="related" aria-label="Related notes">
+              {exits.map((exit) => (
+                <a key={exit.title} href={exit.href} target="_blank" rel="noopener noreferrer">
+                  <strong>{exit.title}</strong>
+                  <span className="related-note">{exit.note}</span>
+                  <ExitMark />
+                  <NewTabNote />
+                </a>
+              ))}
+            </aside>
+          ) : null}
+        </section>
+      </A11yOverlay>
 
       <footer className="hud-foot">
-        <p className="hint">{reduced ? "Still rooms" : "Scroll"}</p>
+        <p className="hint">
+          {still ? "Still rooms" : "Scroll"}
+          <span className="hint-keys"> or arrow keys</span>
+        </p>
         <ol className="ticks" aria-hidden="true">
           {DESKS.map((d) => (
             <li key={d.id} data-on={d.id === deskId ? "true" : "false"} />
           ))}
         </ol>
+        <span className="foot-gap" />
         <a className="plain-link" href="/a11y">
           Accessibility
         </a>
       </footer>
+
+      <p className="sr-only" role="status">
+        {spoken.kicker}. {spoken.title}. {spoken.status}.
+      </p>
     </div>
   );
 }

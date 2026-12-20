@@ -8,9 +8,12 @@ type FolioState = {
   desk: DeskId;
   booted: boolean;
   reduced: boolean;
+  /** The 3D hall failed after boot. The still poster stands in for it. */
+  hallDown: boolean;
   setDesk: (id: DeskId) => void;
   setBooted: (v: boolean) => void;
   setReduced: (v: boolean) => void;
+  setHallDown: (v: boolean) => void;
 };
 
 export const LAST_DESK_KEY = "folio.last-desk";
@@ -35,6 +38,7 @@ export const useFolio = create<FolioState>((set) => ({
   desk: "threshold",
   booted: false,
   reduced: false,
+  hallDown: false,
   setDesk: (desk) => {
     const row = DESKS.find((d) => d.id === desk);
     if (row) writeLastDeskHash(row.hash);
@@ -42,6 +46,7 @@ export const useFolio = create<FolioState>((set) => ({
   },
   setBooted: (booted) => set({ booted }),
   setReduced: (reduced) => set({ reduced }),
+  setHallDown: (hallDown) => set({ hallDown }),
 }));
 
 export function syncDeskFromProgress(progress: number) {

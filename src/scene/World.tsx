@@ -33,9 +33,23 @@ function HiddenPause() {
   return null;
 }
 
-export function World() {
+/** Mounts with the rest of the hall, once every texture is in. Lifts the veil after a painted frame. */
+function HallReady() {
   const setBooted = useFolio((s) => s.setBooted);
+  useEffect(() => {
+    let painted = 0;
+    const queued = requestAnimationFrame(() => {
+      painted = requestAnimationFrame(() => setBooted(true));
+    });
+    return () => {
+      cancelAnimationFrame(queued);
+      cancelAnimationFrame(painted);
+    };
+  }, [setBooted]);
+  return null;
+}
 
+export function World() {
   return (
     <Canvas
       className="folio-canvas"
@@ -44,7 +58,6 @@ export function World() {
       shadows={false}
       camera={{ fov: 34, near: 0.14, far: 56, position: [0, 1.5, 16.9] }}
       gl={(props) => createRenderer(props)}
-      onCreated={() => setBooted(true)}
     >
       <Suspense fallback={null}>
         <HiddenPause />
@@ -57,6 +70,7 @@ export function World() {
         <GauntletBay />
         <CatalogWall />
         <CameraRig />
+        <HallReady />
       </Suspense>
     </Canvas>
   );
