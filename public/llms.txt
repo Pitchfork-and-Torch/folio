@@ -56,6 +56,9 @@ No.
 No. They are invented set dressing. Public notes do not host Liber Primus JPEGs or Voynich folios.
 
 ### How do I read this without WebGL?
-https://folio.jonbailey.xyz/a11y and the no-JS HTML on the homepage.
+https://folio.jonbailey.xyz/a11y and the plain dossier on the homepage. The dossier shows when JavaScript is off, WebGL is missing, or the hall fails to load.
 
-Last reviewed: 2026-09-22
+### Can I walk the hall by keyboard?
+Yes. Arrow keys and Page Up / Page Down step between desks. Home and End jump to the threshold and the catalog wall.
+
+Last reviewed: 2026-12-20
