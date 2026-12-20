@@ -2,6 +2,7 @@ node_modules/
 dist/
 .wrangler/
 verify/
+__pycache__/
 *.log
 .DS_Store
 Thumbs.db

@@ -1,11 +1,16 @@
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
   X-Frame-Options: DENY
-  Content-Security-Policy: default-src 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'self' https://hits.jonbailey.xyz; connect-src 'self' https://hits.jonbailey.xyz; worker-src 'self' blob:; child-src 'self' blob:
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-site
+  Permissions-Policy: accelerometer=(), browsing-topics=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://hits.jonbailey.xyz https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://hits.jonbailey.xyz https://cloudflareinsights.com; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
 
 /
+  Cache-Control: public, max-age=300
+
+/a11y
   Cache-Control: public, max-age=300
 
 /assets/*
@@ -13,6 +18,18 @@
 
 /fonts/*
   Cache-Control: public, max-age=604800
+
+/mats/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/plates/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/boot.js
+  Cache-Control: public, max-age=3600
+
+/plain.css
+  Cache-Control: public, max-age=3600
 
 /og.jpg
   Cache-Control: public, max-age=3600
@@ -36,6 +53,19 @@
 
 /sitemap.xml
   Cache-Control: public, max-age=3600
+
+/site.webmanifest
+  Cache-Control: public, max-age=86400
+  Content-Type: application/manifest+json
+
+/favicon.svg
+  Cache-Control: public, max-age=86400
+
+/icon-192.png
+  Cache-Control: public, max-age=86400
+
+/icon-512.png
+  Cache-Control: public, max-age=86400
 
 /apple-touch-icon.png
   Cache-Control: public, max-age=86400
