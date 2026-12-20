@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Folio cook check. ASCII. No deploy. No cipher engine.
- * Locks six desks, eight burned families, skip+main, honesty copy.
+ * Locks six desks, eight burned families, skip+main, honesty copy,
+ * fallback pages, and response headers.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -259,6 +260,74 @@ for (const file of files) {
 
 const headers = read("public/_headers");
 if (!headers.includes("https://hits.jonbailey.xyz")) fail("_headers missing hits CSP");
+for (const rule of [
+  "default-src 'self'",
+  "style-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "frame-ancestors 'none'",
+  "X-Content-Type-Options: nosniff",
+  "Referrer-Policy:",
+  "Permissions-Policy:",
+]) {
+  if (!headers.includes(rule)) fail("_headers missing " + rule);
+}
+if (/'unsafe-(inline|eval)'/.test(headers)) fail("_headers CSP must not allow unsafe-inline or unsafe-eval");
+
+const notFound = read("public/404.html");
+if (!notFound.includes('name="robots" content="noindex"')) fail("404.html must be noindex");
+if (!notFound.includes('href="/"')) fail("404.html missing link back to the hall");
+if (!notFound.includes('href="/a11y"')) fail("404.html missing link to the plain dossier");
+if (notFound.includes("hits.jonbailey.xyz")) fail("404.html must not count visits");
+for (const id of DESK_IDS.slice(1)) {
+  if (!notFound.includes(`href="/#${id}"`)) fail("404.html missing desk link #" + id);
+}
+
+const pages = { "index.html": index, "public/a11y.html": a11y, "public/404.html": notFound };
+for (const [rel, text] of Object.entries(pages)) {
+  if (/<style[\s>]|\sstyle="/.test(text)) fail(`${rel} has inline style (CSP is style-src 'self')`);
+  if (/<script(?![^>]*(\ssrc=|application\/ld\+json))[^>]*>/.test(text)) {
+    fail(`${rel} has inline script (CSP is script-src 'self')`);
+  }
+  if (!text.includes('href="/plain.css"')) fail(`${rel} missing plain.css`);
+  if (!/<html lang="en">/.test(text)) fail(`${rel} missing html lang`);
+}
+
+if (!index.includes('<script src="/boot.js"></script>')) {
+  fail("index.html must load boot.js before first paint (no defer, no async)");
+}
+if (!read("public/boot.js").includes('"has-js"')) fail("boot.js must set has-js");
+if ((index.match(/<main[\s>]/g) || []).length !== 1) fail("index.html wants exactly one static main (the dossier)");
+if (/<footer[\s>]/.test(index)) {
+  fail("index.html must not ship a footer element (the visit counter seats itself in the HUD footer)");
+}
+if (!index.includes('class="veil"')) fail("index.html missing the loading veil");
+if (!css.includes("prefers-reduced-motion: reduce")) fail("styles.css missing reduced-motion block");
+if (!css.includes(":focus-visible")) fail("styles.css missing focus-visible ring");
+
+let manifest = null;
+try {
+  manifest = JSON.parse(read("public/site.webmanifest"));
+} catch {
+  fail("site.webmanifest is not valid JSON");
+}
+if (manifest) {
+  if (manifest.name !== "Folio") fail("site.webmanifest name must be Folio");
+  for (const icon of manifest.icons ?? []) {
+    if (!fs.existsSync(path.join(ROOT, "public", icon.src))) fail("site.webmanifest icon missing: " + icon.src);
+  }
+  if (!manifest.icons?.length) fail("site.webmanifest has no icons");
+}
+
+const sitemap = read("public/sitemap.xml");
+if (!sitemap.includes("<loc>https://folio.jonbailey.xyz/a11y</loc>")) fail("sitemap.xml missing /a11y");
+if (sitemap.includes("404")) fail("sitemap.xml must not list the 404 page");
+
+const scroller = read("src/scroll/useScroller.ts");
+for (const key of ["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End"]) {
+  if (!scroller.includes(`"${key}"`)) fail("keyboard desk walk missing " + key);
+  if (!a11y.includes(key.replace(/([a-z])([A-Z])/, "$1 $2"))) fail("a11y.html does not document " + key);
+}
 if (!index.includes('data-site="folio"')) fail("index.html missing hits slug folio");
 if (!a11y.includes('data-site="folio"')) fail("a11y.html missing hits slug folio");
 
@@ -271,3 +340,4 @@ console.log("COOK OK");
 console.log("  desks " + DESK_IDS.join(", "));
 console.log("  families " + FAMILIES.length + " FAIL");
 console.log("  skip+main locked");
+console.log("  fallbacks + headers locked");

@@ -18,9 +18,16 @@ npm run build
 
 ## Usage
 
-`npm run dev` opens a local preview. Scroll to walk the hall. Each desk links to the public notes.
+`npm run dev` opens a local preview. Scroll to walk the hall, or step desk by desk with the arrow keys, Page Up / Page Down, Home, and End. Each desk links to the public notes.
 
-`npm run build` writes the site into `dist/`. If the 3D hall does not start, the same text stays on the page. A plain copy is also at `/a11y`.
+`npm run build` writes the site into `dist/`. `npm run typecheck` checks the TypeScript.
+
+## Fallbacks
+
+- JavaScript off, no WebGL, or a failed load: the homepage prints the desks as a plain dossier.
+- Reduced motion, or a scene error after boot: a still poster stands in for the walking camera. Captions and links keep working.
+- Unknown address: `public/404.html`, with links back to every desk.
+- A plain copy is always at `/a11y`.
 
 ## Desks
 
@@ -43,7 +50,7 @@ Self-hosted Clash Display and Satoshi are Fontshare faces under the ITF Free Fon
 
 ## Tests
 
-`npm test` runs `scripts/cook_check.mjs`. It locks six desks, eight gauntlet families (all FAIL, no ninth), skip+main landmarks, and honesty copy. Cipher engines live in liber-research, not this hall.
+`npm test` runs `scripts/cook_check.mjs`. It locks six desks, eight gauntlet families (all FAIL, no ninth), skip+main landmarks, honesty copy, the fallback pages, and the response headers. Cipher engines live in liber-research, not this hall.
 
 ## License
 

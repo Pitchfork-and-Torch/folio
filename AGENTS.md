@@ -36,6 +36,10 @@ Liber Primus JPEGs and never Beinecke MS 408 folios.
 | `src/scene/` | Hall, lecterns, camera |
 | `src/overlay/` | HUD + clipped semantic overlay |
 | `public/` | SEO, fonts, OG, a11y page |
+| `public/plain.css` | Shared sheet for the dossier, `/a11y`, and the 404 page |
+| `public/boot.js` | Pre-paint guard. Shows the dossier if the hall cannot load. |
+| `public/404.html` | Not-found page. Pages serves it with a 404 status. |
+| `public/_headers` | CSP and cache rules. Keep pages free of inline script and style. |
 | `scripts/cook_check.mjs` | Honesty, a11y, gauntlet lockstep. `npm test`. |
 | `assets/masters/` | Unscaled stills. Do not overwrite with crops. |
 
